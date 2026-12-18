@@ -12,6 +12,7 @@ const bundleId =
 
 const timestamp = bundleId.split(".").pop()?.replace(/^t/, "") || "";
 const scheme = `manus${timestamp}`;
+const androidPackage = `${bundleId}.android`;
 
 module.exports = {
   name: "Inter",
@@ -45,7 +46,7 @@ module.exports = {
     },
     edgeToEdgeEnabled: true,
     predictiveBackGestureEnabled: false,
-    package: bundleId,
+    package: androidPackage,
     permissions: ["POST_NOTIFICATIONS"],
     intentFilters: [
       {
