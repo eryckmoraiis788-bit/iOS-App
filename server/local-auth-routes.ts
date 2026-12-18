@@ -17,6 +17,19 @@ function setSession(res: Response, token: string) {
   res.setHeader("Set-Cookie", `${TOKEN_COOKIE}=${token}; HttpOnly; SameSite=Lax; Max-Age=${60 * 60 * 24 * 30}${ENV.isProduction ? "; Secure" : ""}`);
 }
 
+function localUserCreationMessage(error: unknown) {
+  const candidate = error as { code?: string | number; errno?: number; sqlMessage?: string; message?: string };
+  const code = String(candidate.code ?? "");
+  if (code === "ER_DUP_ENTRY" || candidate.errno === 1062) {
+    return "Este usuário ou login já existe. Escolha outro login.";
+  }
+  if (code === "ER_BAD_FIELD_ERROR" || code === "ER_NO_SUCH_TABLE" || code === "ER_TABLEACCESS_DENIED_ERROR") {
+    return "O banco do servidor ainda não está com a migração de autenticação aplicada. Aplique drizzle/0001_local_auth.sql e tente novamente.";
+  }
+  console.error("[LocalAuth] failed to create local user", error);
+  return "Não foi possível criar o usuário. Verifique a configuração do banco e tente novamente.";
+}
+
 async function requireLocal(req: Request, res: Response) {
   const user = await getAuthenticatedLocalUser(bearer(req));
   if (!user) { res.status(401).json({ message: "Sessão inválida ou licença expirada." }); return null; }
@@ -67,7 +80,7 @@ export function registerLocalAuthRoutes(app: Express) {
       if (!user) return res.status(500).json({ message: "Não foi possível criar o usuário." });
       return res.status(201).json({ user: publicUser(user), licenseKey });
     } catch (error) {
-      return res.status(400).json({ message: error instanceof Error ? error.message : "Não foi possível criar o usuário." });
+      return res.status(400).json({ message: localUserCreationMessage(error) });
     }
   });
 
