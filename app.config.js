@@ -66,7 +66,7 @@ module.exports = {
     "expo-router",
     "expo-image-picker",
     "expo-asset",
-    ["expo-notifications", { icon: "./assets/images/icon.png", color: "#F07800" }],
+    ["expo-notifications", { icon: "./assets/images/notification-icon.png", color: "#F07800" }],
     [
       "expo-audio",
       { microphonePermission: "Allow $(PRODUCT_NAME) to access your microphone." },
