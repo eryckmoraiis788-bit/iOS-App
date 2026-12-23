@@ -59,7 +59,7 @@ type Store = {
   removeTemplate: (template: NotificationTemplate) => Promise<void>;
   refreshTemplates: () => Promise<void>;
   receipts: NotificationReceipt[];
-  updateReceipt: (receiptId: string, input: Partial<Pick<NotificationReceipt, "amount" | "recipientName" | "document" | "institution" | "category" | "description">>) => Promise<void>;
+  updateReceipt: (receiptId: string, input: Partial<Pick<NotificationReceipt, "amount" | "recipientName" | "document" | "documentType" | "institution" | "category" | "description">>) => Promise<void>;
   removeReceipt: (receipt: NotificationReceipt) => Promise<void>;
   clearReceiptHistory: () => Promise<void>;
 };
@@ -501,7 +501,7 @@ export function NotificationStoreProvider({ children, storageScope, migrateLegac
     await AsyncStorage.setItem(storageKeys.haptics, String(value));
   };
 
-  const updateReceipt = async (receiptId: string, input: Partial<Pick<NotificationReceipt, "amount" | "recipientName" | "document" | "institution" | "category" | "description">>) => {
+  const updateReceipt = async (receiptId: string, input: Partial<Pick<NotificationReceipt, "amount" | "recipientName" | "document" | "documentType" | "institution" | "category" | "description">>) => {
     await updateReceipts((current) => current.map((receipt) => receipt.id === receiptId ? { ...receipt, ...input } : receipt));
   };
 

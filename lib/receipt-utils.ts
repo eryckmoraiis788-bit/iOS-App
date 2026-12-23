@@ -59,6 +59,16 @@ export function normalizeReceiptDocument(value: string) {
   return trimmed || "***.000.000-**";
 }
 
+export function normalizeReceiptCnpj(value: string) {
+  const digits = value.replace(/\D/g, "").slice(-8);
+  if (digits.length < 8) return value.trim() || "**.000.000/****-**";
+  return `**.${digits.slice(0, 3)}.${digits.slice(3, 6)}/****-${digits.slice(6, 8)}`;
+}
+
+export function normalizeReceiptDocumentByType(value: string, type: "CPF" | "CNPJ") {
+  return type === "CNPJ" ? normalizeReceiptCnpj(value) : normalizeReceiptDocument(value);
+}
+
 export function formatReceiptPersonName(value: string) {
   const minorWords = new Set(["da", "de", "do", "das", "dos", "e"]);
   return value

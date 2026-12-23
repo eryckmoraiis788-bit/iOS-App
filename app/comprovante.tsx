@@ -7,7 +7,7 @@ import { Alert, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View 
 import { ScreenContainer } from "@/components/screen-container";
 import { useNotificationStore } from "@/lib/notification-store";
 import type { NotificationReceipt } from "@/lib/receipt-storage";
-import { formatReceiptPersonName, formatReceiptTime } from "@/lib/receipt-utils";
+import { formatReceiptPersonName, formatReceiptTime, normalizeReceiptDocumentByType } from "@/lib/receipt-utils";
 
 const colors = {
   background: "#FFFFFF",
@@ -27,6 +27,7 @@ const institutionOptions = [
   "BANCO INTER",
   "MERCADO PAGO IP LTDA.",
   "BCO DO BRASIL S.A.",
+  "BCO BRADESCO S.A.",
   "PAGSEGURO INTERNET IP S.A.",
 ] as const;
 
@@ -49,7 +50,7 @@ const payer = {
   institution: "BANCO INTER",
 };
 
-type EditableReceiptFields = Partial<Pick<NotificationReceipt, "amount" | "recipientName" | "document" | "institution" | "category" | "description">>;
+type EditableReceiptFields = Partial<Pick<NotificationReceipt, "amount" | "recipientName" | "document" | "documentType" | "institution" | "category" | "description">>;
 
 export default function ReceiptDetailScreen() {
   const router = useRouter();
@@ -62,6 +63,9 @@ export default function ReceiptDetailScreen() {
   const [categoryPickerOpen, setCategoryPickerOpen] = useState(false);
   const [isEditingDescription, setIsEditingDescription] = useState(false);
   const [descriptionDraft, setDescriptionDraft] = useState("");
+  const [isEditingDocument, setIsEditingDocument] = useState(false);
+  const [documentType, setDocumentType] = useState<"CPF" | "CNPJ">(() => receipt?.documentType ?? (receipt?.document.includes("/") ? "CNPJ" : "CPF"));
+  const [documentDraft, setDocumentDraft] = useState("");
 
   if (!record || !receipt) {
     return (
@@ -131,6 +135,14 @@ export default function ReceiptDetailScreen() {
       setDescriptionDraft(nextDescription);
       setIsEditingDescription(false);
     }
+  };
+  const beginDocumentEdit = () => {
+    setDocumentDraft(receipt.document.replace(/\D/g, ""));
+    setIsEditingDocument(true);
+  };
+  const saveDocument = async () => {
+    const normalized = normalizeReceiptDocumentByType(documentDraft, documentType);
+    if (await persistReceiptChange({ document: normalized, documentType })) setIsEditingDocument(false);
   };
   const handleCopyTransactionId = async () => {
     try {
@@ -353,7 +365,17 @@ export default function ReceiptDetailScreen() {
               <View style={[styles.section, styles.recipientSection]}>
                 <Text style={styles.sectionTitle}>Quem recebeu</Text>
                 <InfoRow label="Nome" value={recipientName} />
-                <InfoRow label="CPF/CNPJ" value={receipt.document} />
+                <EditableDocumentRow
+                  label={documentType}
+                  value={receipt.document}
+                  isEditing={isEditingDocument}
+                  draft={documentDraft}
+                  onPress={beginDocumentEdit}
+                  onChangeDraft={(value) => setDocumentDraft(value.replace(/\D/g, ""))}
+                  onTypeChange={setDocumentType}
+                  onSave={() => void saveDocument()}
+                  onCancel={() => setIsEditingDocument(false)}
+                />
                 <InstitutionInfoRow value={receipt.institution} onPress={() => void randomInstitution()} onLongPress={toggleInstitutionPicker} />
                 {institutionPickerOpen && (
                   <View style={styles.institutionOptions} accessibilityRole="menu">
@@ -408,6 +430,36 @@ export default function ReceiptDetailScreen() {
         )}
       </View>
     </ScreenContainer>
+  );
+}
+
+function EditableDocumentRow({ label, value, isEditing, draft, onPress, onChangeDraft, onTypeChange, onSave, onCancel }: { label: "CPF" | "CNPJ"; value: string; isEditing: boolean; draft: string; onPress: () => void; onChangeDraft: (value: string) => void; onTypeChange: (value: "CPF" | "CNPJ") => void; onSave: () => void; onCancel: () => void }) {
+  if (isEditing) {
+    return (
+      <View style={styles.documentEditor}>
+        <View style={styles.documentEditorHeader}>
+          <Text style={styles.infoLabel}>Documento</Text>
+          <View style={styles.documentTypePicker}>
+            {(["CPF", "CNPJ"] as const).map((type) => (
+              <Pressable key={type} onPress={() => onTypeChange(type)} style={[styles.documentTypeButton, label === type && styles.documentTypeButtonSelected]} accessibilityRole="button" accessibilityState={{ selected: label === type }}>
+                <Text style={[styles.documentTypeText, label === type && styles.documentTypeTextSelected]}>{type}</Text>
+              </Pressable>
+            ))}
+          </View>
+        </View>
+        <TextInput value={draft} onChangeText={onChangeDraft} keyboardType="number-pad" maxLength={label === "CPF" ? 11 : 14} placeholder={`Digite o ${label}`} placeholderTextColor={colors.muted} style={styles.documentEditorInput} accessibilityLabel={`Números do ${label}`} />
+        <View style={styles.documentEditorActions}>
+          <Pressable onPress={onCancel} style={styles.documentCancelButton}><Text style={styles.documentCancelText}>Cancelar</Text></Pressable>
+          <Pressable onPress={onSave} style={styles.documentSaveButton}><Text style={styles.documentSaveText}>Salvar</Text></Pressable>
+        </View>
+      </View>
+    );
+  }
+  return (
+    <Pressable onPress={onPress} style={({ pressed }) => [styles.infoRow, pressed && styles.rowPressed]} accessibilityRole="button" accessibilityLabel={`Editar ${label}; toque para alterar o tipo ou os números`}>
+      <Text style={styles.infoLabel}>{label}</Text>
+      <Text style={styles.infoValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.72}>{value}</Text>
+    </Pressable>
   );
 }
 
@@ -494,6 +546,19 @@ const styles = StyleSheet.create({
   institutionRow: { minHeight: 26, position: "relative", marginBottom: 7 },
   infoLabel: { color: colors.muted, fontSize: 14.5, lineHeight: 20, fontWeight: "400", flexShrink: 0 },
   infoValue: { color: colors.ink, fontSize: 14, lineHeight: 20, fontWeight: "700", textAlign: "right", flex: 1, minWidth: 0 },
+  documentEditor: { marginBottom: 7, paddingVertical: 5, paddingHorizontal: 10, borderRadius: 8, borderWidth: 1, borderColor: "#E6E6E6", backgroundColor: "#FCFCFC" },
+  documentEditorHeader: { minHeight: 28, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  documentTypePicker: { flexDirection: "row", gap: 5 },
+  documentTypeButton: { paddingHorizontal: 8, paddingVertical: 4, borderRadius: 5, borderWidth: 1, borderColor: "#D8D8D8", backgroundColor: "#FFFFFF" },
+  documentTypeButtonSelected: { borderColor: colors.orange, backgroundColor: "#FFF3E9" },
+  documentTypeText: { color: colors.muted, fontSize: 11, lineHeight: 14, fontWeight: "600" },
+  documentTypeTextSelected: { color: colors.orange, fontWeight: "700" },
+  documentEditorInput: { height: 42, marginTop: 5, borderWidth: 1, borderColor: "#D8D8D8", borderRadius: 7, paddingHorizontal: 10, color: colors.ink, fontSize: 14, backgroundColor: "#FFFFFF" },
+  documentEditorActions: { flexDirection: "row", justifyContent: "flex-end", alignItems: "center", gap: 10, marginTop: 8 },
+  documentCancelButton: { paddingHorizontal: 8, paddingVertical: 6 },
+  documentCancelText: { color: colors.muted, fontSize: 13, fontWeight: "600" },
+  documentSaveButton: { paddingHorizontal: 13, paddingVertical: 7, borderRadius: 7, backgroundColor: colors.orange },
+  documentSaveText: { color: "#FFFFFF", fontSize: 13, fontWeight: "700" },
   institutionValue: { position: "absolute", left: 105, right: 0, top: 0, color: colors.ink, fontSize: 14, lineHeight: 20, fontWeight: "700", textAlign: "right" },
   longInfo: { marginBottom: 9 },
   longValue: { color: colors.ink, fontSize: 14, lineHeight: 20, fontWeight: "700", marginTop: 1 },

@@ -6,6 +6,7 @@ export type NotificationReceipt = {
   amount: string;
   recipientName: string;
   document: string;
+  documentType?: "CPF" | "CNPJ";
   institution: string;
   transactionId: string;
   pixKey: string;
@@ -37,6 +38,7 @@ export function normalizeNotificationReceipts(raw: unknown): NotificationReceipt
       amount: nonEmpty(candidate.amount, "0,00"),
       recipientName: nonEmpty(candidate.recipientName, "Nome do recebedor"),
       document: normalizeReceiptDocument(nonEmpty(candidate.document, "***.000.000-**")),
+      ...(candidate.documentType === "CNPJ" || candidate.documentType === "CPF" ? { documentType: candidate.documentType } : {}),
       institution: nonEmpty(candidate.institution, "Cloudwalk Ip LTDA"),
       transactionId: nonEmpty(candidate.transactionId, `E004${Date.now()}${index}`),
       pixKey: nonEmpty(candidate.pixKey, "5f703674-9382-425e-9bd5-2555e4b2944c"),
