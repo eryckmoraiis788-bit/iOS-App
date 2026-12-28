@@ -544,8 +544,8 @@ function InstitutionInfoRow({ value, onPress, onLongPress }: { value: string; on
 function ReceiptActionRow({ label, onPress }: { label: string; onPress: () => void }) {
   return (
     <Pressable onPress={onPress} style={({ pressed }) => [styles.receiptActionRow, pressed && styles.rowPressed]} accessibilityRole="menuitem">
-      <Text style={styles.receiptActionText}>{label}</Text>
-      <MaterialCommunityIcons name="chevron-right" size={22} color={colors.orange} style={styles.receiptActionChevron} />
+      <Text style={styles.receiptActionText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.82}>{label}</Text>
+      <MaterialCommunityIcons name="chevron-right" size={22} color={colors.orange} />
     </Pressable>
   );
 }
@@ -599,9 +599,8 @@ const styles = StyleSheet.create({
   copyInfoValue: { color: colors.ink, fontSize: 14, lineHeight: 20, fontWeight: "700", textAlign: "left", flex: 1, minWidth: 0 },
   copyButton: { width: 27, height: 27, alignItems: "center", justifyContent: "center" },
   sentActions: { marginTop: 31, marginBottom: 10, borderTopWidth: 1, borderTopColor: colors.line },
-  receiptActionRow: { position: "relative", alignSelf: "stretch", width: "100%", minHeight: 82, flexDirection: "row", alignItems: "center", paddingRight: 36, borderBottomWidth: 1, borderBottomColor: colors.line },
-  receiptActionText: { color: colors.ink, fontSize: 14, lineHeight: 20, fontWeight: "500" },
-  receiptActionChevron: { position: "absolute", right: 0, top: "50%", marginTop: -11 },
+  receiptActionRow: { alignSelf: "stretch", width: "100%", minHeight: 82, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, borderBottomWidth: 1, borderBottomColor: colors.line },
+  receiptActionText: { color: colors.ink, fontSize: 14, lineHeight: 20, fontWeight: "500", flex: 1, minWidth: 0 },
   receivedBody: { paddingHorizontal: 24, paddingTop: 27, paddingBottom: 32 },
   receivedHero: { alignItems: "center" },
   receivedDirectionCircle: { width: 64, height: 64, borderRadius: 32, alignItems: "center", justifyContent: "center", backgroundColor: "#F5F6FA", marginBottom: 24 },
