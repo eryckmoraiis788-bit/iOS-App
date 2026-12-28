@@ -165,6 +165,9 @@ export default function ReceiptDetailScreen() {
   const showReceivedHelp = () => {
     Alert.alert("Pix recebido", "Confira os dados do remetente, o valor e o identificador desta notificação.");
   };
+  const showSentHelp = () => {
+    Alert.alert("Pix enviado", "Confira os dados do destinatário, o valor e o identificador desta transação.");
+  };
   const showReturnPixDemo = () => {
     Alert.alert("Devolver Pix", "Esta é apenas uma demonstração da interface. Nenhuma devolução será iniciada e nenhum dinheiro será movimentado.", [{ text: "Entendi" }]);
   };
@@ -198,16 +201,14 @@ export default function ReceiptDetailScreen() {
           <Pressable onPress={() => router.back()} hitSlop={12} accessibilityRole="button" accessibilityLabel="Voltar">
             <MaterialIcons name="arrow-back" size={25} color={colors.orange} />
           </Pressable>
-          <Text style={styles.headerTitle}>{isReceivedPix ? "Pix recebido" : "Comprovante"}</Text>
+          <Text style={styles.headerTitle}>{isReceivedPix ? "Pix recebido" : "Pix enviado"}</Text>
           <Pressable
-            onPress={isReceivedPix ? showReceivedHelp : () => router.replace("/")}
+            onPress={isReceivedPix ? showReceivedHelp : showSentHelp}
             hitSlop={12}
             accessibilityRole="button"
             accessibilityLabel={isReceivedPix ? "Ajuda sobre Pix recebido" : "Início"}
           >
-            {isReceivedPix
-              ? <MaterialCommunityIcons name="help-circle-outline" size={26} color={colors.orange} />
-              : <MaterialCommunityIcons name="home-outline" size={26} color={colors.orange} />}
+            <MaterialCommunityIcons name="help-circle-outline" size={26} color={colors.orange} />
           </Pressable>
         </View>
 
@@ -363,8 +364,8 @@ export default function ReceiptDetailScreen() {
             </>
           ) : (
             <>
-              <View style={styles.successCircle}>
-                <MaterialIcons name="check" size={37} color="#FFFFFF" />
+                <View style={styles.successCircle}>
+                  <MaterialCommunityIcons name="arrow-up" size={27} color={colors.ink} />
               </View>
               <Text style={styles.receiptTitle}>Pix enviado</Text>
               <Text style={styles.amount}>R$ {receipt.amount}</Text>
@@ -554,15 +555,15 @@ const styles = StyleSheet.create({
   headerTitle: { color: colors.ink, fontSize: 16.5, lineHeight: 22, fontWeight: "600" },
   receiptScroll: { flex: 1 },
   receiptBody: { paddingHorizontal: 24, paddingTop: 15, paddingBottom: 32 },
-  successCircle: { alignSelf: "center", width: 64, height: 64, borderRadius: 32, alignItems: "center", justifyContent: "center", backgroundColor: colors.success, marginBottom: 16 },
+  successCircle: { alignSelf: "center", width: 64, height: 64, borderRadius: 32, alignItems: "center", justifyContent: "center", backgroundColor: "#F5F6FA", marginBottom: 24 },
   receiptTitle: { color: colors.ink, fontSize: 25, lineHeight: 30, fontWeight: "700", textAlign: "center" },
   amount: { color: colors.ink, fontSize: 25, lineHeight: 30, fontWeight: "700", textAlign: "center", marginTop: 0 },
   section: { marginTop: 56 },
   firstSection: { marginTop: 54 },
   sectionTitle: { color: colors.ink, fontSize: 16, lineHeight: 20, fontWeight: "700", marginBottom: 14 },
   infoRow: { minHeight: 26, flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 12, marginBottom: 7 },
-  documentRow: { minHeight: 26, position: "relative", marginBottom: 27 },
-  institutionRow: { minHeight: 26, position: "relative", marginBottom: 7 },
+  documentRow: { minHeight: 26, position: "relative", marginBottom: 38 },
+  institutionRow: { minHeight: 26, position: "relative", marginBottom: 20 },
   infoLabel: { color: colors.muted, fontSize: 14.5, lineHeight: 20, fontWeight: "400", flexShrink: 0 },
   infoValue: { color: colors.ink, fontSize: 14, lineHeight: 20, fontWeight: "700", textAlign: "right", flex: 1, minWidth: 0 },
   documentValue: { position: "absolute", left: 105, right: 0, top: 0, color: colors.ink, fontSize: 14, lineHeight: 20, fontWeight: "700", textAlign: "right" },
@@ -593,8 +594,8 @@ const styles = StyleSheet.create({
   copyInfoRow: { minHeight: 26, flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 12, marginBottom: 7 },
   copyInfoValueLine: { flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", justifyContent: "flex-end", gap: 7 },
   copyButton: { width: 27, height: 27, alignItems: "center", justifyContent: "center" },
-  sentActions: { marginTop: 28, marginBottom: 10, borderTopWidth: 1, borderTopColor: colors.line },
-  receiptActionRow: { minHeight: 54, flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderBottomWidth: 1, borderBottomColor: colors.line },
+  sentActions: { marginTop: 31, marginBottom: 10, borderTopWidth: 1, borderTopColor: colors.line },
+  receiptActionRow: { position: "relative", alignSelf: "stretch", width: "100%", minHeight: 54, flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderBottomWidth: 1, borderBottomColor: colors.line },
   receiptActionText: { color: colors.ink, fontSize: 14, lineHeight: 20, fontWeight: "500" },
   receivedBody: { paddingHorizontal: 24, paddingTop: 27, paddingBottom: 32 },
   receivedHero: { alignItems: "center" },
