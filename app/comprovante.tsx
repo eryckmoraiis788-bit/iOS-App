@@ -456,9 +456,9 @@ function EditableDocumentRow({ label, value, isEditing, draft, onPress, onChange
     );
   }
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => [styles.infoRow, pressed && styles.rowPressed]} accessibilityRole="button" accessibilityLabel={`Editar ${label}; toque para alterar o tipo ou os números`}>
+    <Pressable onPress={onPress} style={({ pressed }) => [styles.documentRow, pressed && styles.rowPressed]} accessibilityRole="button" accessibilityLabel={`Editar ${label}; toque para alterar o tipo ou os números`}>
       <Text style={styles.infoLabel}>{label}</Text>
-      <Text style={styles.infoValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.72}>{value}</Text>
+      <Text style={styles.documentValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.72}>{value}</Text>
     </Pressable>
   );
 }
@@ -543,9 +543,11 @@ const styles = StyleSheet.create({
   firstSection: { marginTop: 54 },
   sectionTitle: { color: colors.ink, fontSize: 16, lineHeight: 20, fontWeight: "700", marginBottom: 14 },
   infoRow: { minHeight: 26, flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 12, marginBottom: 7 },
+  documentRow: { minHeight: 26, position: "relative", marginBottom: 7 },
   institutionRow: { minHeight: 26, position: "relative", marginBottom: 7 },
   infoLabel: { color: colors.muted, fontSize: 14.5, lineHeight: 20, fontWeight: "400", flexShrink: 0 },
   infoValue: { color: colors.ink, fontSize: 14, lineHeight: 20, fontWeight: "700", textAlign: "right", flex: 1, minWidth: 0 },
+  documentValue: { position: "absolute", left: 105, right: 0, top: 0, color: colors.ink, fontSize: 14, lineHeight: 20, fontWeight: "700", textAlign: "right" },
   documentEditor: { marginBottom: 7, paddingVertical: 5, paddingHorizontal: 10, borderRadius: 8, borderWidth: 1, borderColor: "#E6E6E6", backgroundColor: "#FCFCFC" },
   documentEditorHeader: { minHeight: 28, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   documentTypePicker: { flexDirection: "row", gap: 5 },

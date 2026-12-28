@@ -60,8 +60,7 @@ export function normalizeReceiptDocument(value: string) {
 }
 
 export function normalizeReceiptCnpj(value: string) {
-  const digits = value.replace(/\D/g, "").slice(-8);
-  if (digits.length < 8) return value.trim() || "**.000.000/****-**";
+  const digits = value.replace(/\D/g, "").slice(-8).padStart(8, "0");
   return `**.${digits.slice(0, 3)}.${digits.slice(3, 6)}/****-${digits.slice(6, 8)}`;
 }
 
