@@ -198,7 +198,7 @@ export default function ReceiptDetailScreen() {
     <ScreenContainer edges={["top", "bottom", "left", "right"]} containerClassName="bg-white" safeAreaClassName="bg-white" containerStyle={styles.screen}>
       <View style={styles.screen}>
         <View style={styles.header}>
-          <Pressable onPress={() => router.back()} hitSlop={12} accessibilityRole="button" accessibilityLabel="Voltar">
+          <Pressable onPress={() => router.back()} hitSlop={12} accessibilityRole="button" accessibilityLabel="Voltar" style={isReceivedPix ? undefined : styles.sentHeaderCircle}>
             <MaterialIcons name="arrow-back" size={25} color={colors.orange} />
           </Pressable>
           <Text style={styles.headerTitle}>{isReceivedPix ? "Pix recebido" : "Pix enviado"}</Text>
@@ -207,6 +207,7 @@ export default function ReceiptDetailScreen() {
             hitSlop={12}
             accessibilityRole="button"
             accessibilityLabel={isReceivedPix ? "Ajuda sobre Pix recebido" : "Início"}
+            style={isReceivedPix ? undefined : styles.sentHeaderCircle}
           >
             <MaterialCommunityIcons name="help-circle-outline" size={26} color={colors.orange} />
           </Pressable>
@@ -411,10 +412,10 @@ export default function ReceiptDetailScreen() {
                     ))}
                   </View>
                 )}
-                <View style={styles.copyInfoRow}>
+                <View style={styles.copyInfoBlock}>
                   <Text style={styles.infoLabel}>Chave Pix</Text>
                   <View style={styles.copyInfoValueLine}>
-                    <Text style={styles.infoValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.58}>{receipt.pixKey}</Text>
+                    <Text style={styles.copyInfoValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.58}>{receipt.pixKey}</Text>
                     <Pressable onPress={() => void handleCopyPixKey()} hitSlop={10} accessibilityRole="button" accessibilityLabel="Copiar chave Pix" style={styles.copyButton}>
                       <MaterialCommunityIcons name="content-copy" size={21} color={colors.orange} />
                     </Pressable>
@@ -535,7 +536,7 @@ function InstitutionInfoRow({ value, onPress, onLongPress }: { value: string; on
       style={({ pressed }) => [styles.institutionRow, pressed && styles.rowPressed]}
     >
       <Text style={styles.infoLabel}>Instituição</Text>
-      <Text style={styles.institutionValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.72}>{value}</Text>
+      <Text style={styles.institutionValue} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.72}>{value}</Text>
     </Pressable>
   );
 }
@@ -555,6 +556,7 @@ const styles = StyleSheet.create({
   headerTitle: { color: colors.ink, fontSize: 16.5, lineHeight: 22, fontWeight: "600" },
   receiptScroll: { flex: 1 },
   receiptBody: { paddingHorizontal: 24, paddingTop: 15, paddingBottom: 32 },
+  sentHeaderCircle: { width: 58, height: 58, borderRadius: 29, alignItems: "center", justifyContent: "center", borderWidth: StyleSheet.hairlineWidth, borderColor: "#D8D8D8" },
   successCircle: { alignSelf: "center", width: 64, height: 64, borderRadius: 32, alignItems: "center", justifyContent: "center", backgroundColor: "#F5F6FA", marginBottom: 24 },
   receiptTitle: { color: colors.ink, fontSize: 25, lineHeight: 30, fontWeight: "700", textAlign: "center" },
   amount: { color: colors.ink, fontSize: 25, lineHeight: 30, fontWeight: "700", textAlign: "center", marginTop: 0 },
@@ -563,7 +565,7 @@ const styles = StyleSheet.create({
   sectionTitle: { color: colors.ink, fontSize: 16, lineHeight: 20, fontWeight: "700", marginBottom: 14 },
   infoRow: { minHeight: 26, flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 12, marginBottom: 7 },
   documentRow: { minHeight: 26, position: "relative", marginBottom: 38 },
-  institutionRow: { minHeight: 26, position: "relative", marginBottom: 20 },
+  institutionRow: { minHeight: 46, position: "relative", marginBottom: 20 },
   infoLabel: { color: colors.muted, fontSize: 14.5, lineHeight: 20, fontWeight: "400", flexShrink: 0 },
   infoValue: { color: colors.ink, fontSize: 14, lineHeight: 20, fontWeight: "700", textAlign: "right", flex: 1, minWidth: 0 },
   documentValue: { position: "absolute", left: 105, right: 0, top: 0, color: colors.ink, fontSize: 14, lineHeight: 20, fontWeight: "700", textAlign: "right" },
@@ -592,10 +594,12 @@ const styles = StyleSheet.create({
   institutionOptionSelected: { color: colors.orange, fontWeight: "700" },
   rowPressed: { opacity: 0.62 },
   copyInfoRow: { minHeight: 26, flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 12, marginBottom: 7 },
-  copyInfoValueLine: { flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", justifyContent: "flex-end", gap: 7 },
+  copyInfoBlock: { minHeight: 54, marginBottom: 7 },
+  copyInfoValueLine: { minHeight: 28, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 7, marginTop: 3 },
+  copyInfoValue: { color: colors.ink, fontSize: 14, lineHeight: 20, fontWeight: "700", textAlign: "left", flex: 1, minWidth: 0 },
   copyButton: { width: 27, height: 27, alignItems: "center", justifyContent: "center" },
   sentActions: { marginTop: 31, marginBottom: 10, borderTopWidth: 1, borderTopColor: colors.line },
-  receiptActionRow: { position: "relative", alignSelf: "stretch", width: "100%", minHeight: 54, flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderBottomWidth: 1, borderBottomColor: colors.line },
+  receiptActionRow: { position: "relative", alignSelf: "stretch", width: "100%", minHeight: 82, flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderBottomWidth: 1, borderBottomColor: colors.line },
   receiptActionText: { color: colors.ink, fontSize: 14, lineHeight: 20, fontWeight: "500" },
   receivedBody: { paddingHorizontal: 24, paddingTop: 27, paddingBottom: 32 },
   receivedHero: { alignItems: "center" },
