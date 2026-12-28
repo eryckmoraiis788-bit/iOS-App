@@ -426,7 +426,7 @@ export default function ReceiptDetailScreen() {
               <View style={styles.separator} accessibilityElementsHidden />
               <View style={[styles.section, styles.payerSection]}>
                 <Text style={styles.sectionTitle}>Quem pagou</Text>
-                <InfoRow label="Nome" value={payerName} />
+                <LongInfo label="Nome" value={payerName} />
                 <InfoRow label="CPF/CNPJ" value={payerDocument} />
                 <InfoRow label="Instituição" value={payer.institution} />
               </View>
