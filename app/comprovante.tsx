@@ -543,7 +543,7 @@ const styles = StyleSheet.create({
   firstSection: { marginTop: 54 },
   sectionTitle: { color: colors.ink, fontSize: 16, lineHeight: 20, fontWeight: "700", marginBottom: 14 },
   infoRow: { minHeight: 26, flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 12, marginBottom: 7 },
-  documentRow: { minHeight: 26, position: "relative", marginBottom: 7 },
+  documentRow: { minHeight: 26, position: "relative", marginBottom: 27 },
   institutionRow: { minHeight: 26, position: "relative", marginBottom: 7 },
   infoLabel: { color: colors.muted, fontSize: 14.5, lineHeight: 20, fontWeight: "400", flexShrink: 0 },
   infoValue: { color: colors.ink, fontSize: 14, lineHeight: 20, fontWeight: "700", textAlign: "right", flex: 1, minWidth: 0 },
