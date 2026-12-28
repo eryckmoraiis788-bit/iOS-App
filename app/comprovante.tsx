@@ -545,7 +545,7 @@ function ReceiptActionRow({ label, onPress }: { label: string; onPress: () => vo
   return (
     <Pressable onPress={onPress} style={({ pressed }) => [styles.receiptActionRow, pressed && styles.rowPressed]} accessibilityRole="menuitem">
       <Text style={styles.receiptActionText}>{label}</Text>
-      <MaterialCommunityIcons name="chevron-right" size={22} color={colors.orange} />
+      <MaterialCommunityIcons name="chevron-right" size={22} color={colors.orange} style={styles.receiptActionChevron} />
     </Pressable>
   );
 }
@@ -585,7 +585,7 @@ const styles = StyleSheet.create({
   institutionValue: { position: "absolute", left: 105, right: 0, top: 0, color: colors.ink, fontSize: 14, lineHeight: 20, fontWeight: "700", textAlign: "right" },
   longInfo: { marginBottom: 9 },
   longValue: { color: colors.ink, fontSize: 14, lineHeight: 20, fontWeight: "700", marginTop: 1 },
-  separator: { height: 1, borderBottomWidth: 1, borderColor: colors.line, borderStyle: "dashed", marginTop: 28 },
+  separator: { height: 8, marginTop: 31, marginHorizontal: -24, backgroundColor: "#F4F5F7" },
   recipientSection: { marginTop: 42 },
   payerSection: { marginTop: 39 },
   institutionOptions: { marginTop: 4, marginBottom: 8, borderRadius: 8, borderWidth: 1, borderColor: "#E0E0E0", backgroundColor: colors.menu, overflow: "hidden" },
@@ -599,8 +599,9 @@ const styles = StyleSheet.create({
   copyInfoValue: { color: colors.ink, fontSize: 14, lineHeight: 20, fontWeight: "700", textAlign: "left", flex: 1, minWidth: 0 },
   copyButton: { width: 27, height: 27, alignItems: "center", justifyContent: "center" },
   sentActions: { marginTop: 31, marginBottom: 10, borderTopWidth: 1, borderTopColor: colors.line },
-  receiptActionRow: { position: "relative", alignSelf: "stretch", width: "100%", minHeight: 82, flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderBottomWidth: 1, borderBottomColor: colors.line },
+  receiptActionRow: { position: "relative", alignSelf: "stretch", width: "100%", minHeight: 82, flexDirection: "row", alignItems: "center", paddingRight: 36, borderBottomWidth: 1, borderBottomColor: colors.line },
   receiptActionText: { color: colors.ink, fontSize: 14, lineHeight: 20, fontWeight: "500" },
+  receiptActionChevron: { position: "absolute", right: 0, top: "50%", marginTop: -11 },
   receivedBody: { paddingHorizontal: 24, paddingTop: 27, paddingBottom: 32 },
   receivedHero: { alignItems: "center" },
   receivedDirectionCircle: { width: 64, height: 64, borderRadius: 32, alignItems: "center", justifyContent: "center", backgroundColor: "#F5F6FA", marginBottom: 24 },
