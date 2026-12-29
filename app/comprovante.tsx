@@ -165,18 +165,8 @@ export default function ReceiptDetailScreen() {
   const showReceivedHelp = () => {
     Alert.alert("Pix recebido", "Confira os dados do remetente, o valor e o identificador desta notificação.");
   };
-  const showSentHelp = () => {
-    Alert.alert("Pix enviado", "Confira os dados do destinatário, o valor e o identificador desta transação.");
-  };
   const showReturnPixDemo = () => {
     Alert.alert("Devolver Pix", "Esta é apenas uma demonstração da interface. Nenhuma devolução será iniciada e nenhum dinheiro será movimentado.", [{ text: "Entendi" }]);
-  };
-  const showSentAction = (action: "contest" | "details") => {
-    if (action === "contest") {
-      Alert.alert("Contestar transação", "Esta é apenas uma demonstração da interface. Nenhuma contestação será iniciada.", [{ text: "Entendi" }]);
-      return;
-    }
-    Alert.alert("Ver comprovante", "Você já está visualizando o comprovante desta transação.", [{ text: "Entendi" }]);
   };
   const handleShare = async () => {
     const kind = isReceivedPix ? "Pix recebido" : "Pix enviado";
@@ -198,18 +188,19 @@ export default function ReceiptDetailScreen() {
     <ScreenContainer edges={["top", "bottom", "left", "right"]} containerClassName="bg-white" safeAreaClassName="bg-white" containerStyle={styles.screen}>
       <View style={styles.screen}>
         <View style={styles.header}>
-          <Pressable onPress={() => router.back()} hitSlop={12} accessibilityRole="button" accessibilityLabel="Voltar" style={isReceivedPix ? undefined : styles.sentHeaderCircle}>
+          <Pressable onPress={() => router.back()} hitSlop={12} accessibilityRole="button" accessibilityLabel="Voltar">
             <MaterialIcons name="arrow-back" size={25} color={colors.orange} />
           </Pressable>
-          <Text style={styles.headerTitle}>{isReceivedPix ? "Pix recebido" : "Pix enviado"}</Text>
+          <Text style={styles.headerTitle}>{isReceivedPix ? "Pix recebido" : "Comprovante"}</Text>
           <Pressable
-            onPress={isReceivedPix ? showReceivedHelp : showSentHelp}
+            onPress={isReceivedPix ? showReceivedHelp : () => router.replace("/")}
             hitSlop={12}
             accessibilityRole="button"
             accessibilityLabel={isReceivedPix ? "Ajuda sobre Pix recebido" : "Início"}
-            style={isReceivedPix ? undefined : styles.sentHeaderCircle}
           >
-            <MaterialCommunityIcons name="help-circle-outline" size={26} color={colors.orange} />
+            {isReceivedPix
+              ? <MaterialCommunityIcons name="help-circle-outline" size={26} color={colors.orange} />
+              : <MaterialCommunityIcons name="home-outline" size={26} color={colors.orange} />}
           </Pressable>
         </View>
 
@@ -365,8 +356,8 @@ export default function ReceiptDetailScreen() {
             </>
           ) : (
             <>
-                <View style={styles.successCircle}>
-                  <MaterialCommunityIcons name="arrow-up" size={27} color={colors.ink} />
+              <View style={styles.successCircle}>
+                <MaterialIcons name="check" size={37} color="#FFFFFF" />
               </View>
               <Text style={styles.receiptTitle}>Pix enviado</Text>
               <Text style={styles.amount}>R$ {receipt.amount}</Text>
@@ -375,7 +366,6 @@ export default function ReceiptDetailScreen() {
                 <Text style={styles.sectionTitle}>Sobre a transação</Text>
                 <InfoRow label="Data do pagamento" value={formatReceiptDateReference(receiptTimestamp)} />
                 <InfoRow label="Horário" value={formatReceiptTime(receiptTimestamp)} />
-                <LongInfo label="Identificador" value={receipt.transactionId} />
                 <LongInfo label="ID da transação" value={receipt.transactionId} />
               </View>
 
@@ -395,7 +385,6 @@ export default function ReceiptDetailScreen() {
                   onSave={() => void saveDocument()}
                   onCancel={() => setIsEditingDocument(false)}
                 />
-                <View style={styles.recipientCpfInstitutionGap} />
                 <InstitutionInfoRow value={receipt.institution} onPress={() => void randomInstitution()} onLongPress={toggleInstitutionPicker} />
                 {institutionPickerOpen && (
                   <View style={styles.institutionOptions} accessibilityRole="menu">
@@ -413,7 +402,7 @@ export default function ReceiptDetailScreen() {
                     ))}
                   </View>
                 )}
-                <View style={styles.copyInfoBlock}>
+                <View style={styles.copyInfoRow}>
                   <Text style={styles.infoLabel}>Chave Pix</Text>
                   <View style={styles.copyInfoValueLine}>
                     <Text style={styles.copyInfoValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.58}>{receipt.pixKey}</Text>
@@ -427,19 +416,36 @@ export default function ReceiptDetailScreen() {
               <View style={styles.separator} accessibilityElementsHidden />
               <View style={[styles.section, styles.payerSection]}>
                 <Text style={styles.sectionTitle}>Quem pagou</Text>
-                <LongInfo label="Nome" value={payerName} />
+                <InfoRow label="Nome" value={payerName} />
                 <InfoRow label="CPF/CNPJ" value={payerDocument} />
                 <InfoRow label="Instituição" value={payer.institution} />
-              </View>
-              <View style={styles.sentActions} accessibilityRole="menu">
-                <ReceiptActionRow label="Contestar transação" onPress={() => showSentAction("contest")} />
-                <ReceiptActionRow label="Ver comprovante" onPress={() => showSentAction("details")} />
-                <ReceiptActionRow label="Compartilhar comprovante" onPress={() => void handleShare()} />
               </View>
             </>
           )}
         </ScrollView>
 
+        {!isReceivedPix && (
+          <View style={styles.footer} accessibilityRole="toolbar">
+            <View style={styles.shareButtonFrame}>
+              <Text style={styles.shareText}>Compartilhar comprovante</Text>
+              <Pressable
+                onPress={() => void handleShare()}
+                accessibilityRole="button"
+                accessibilityLabel="Compartilhar comprovante"
+                style={({ pressed }) => [StyleSheet.absoluteFillObject, pressed && styles.sharePressed]}
+              />
+            </View>
+            <View style={styles.newPixButtonFrame}>
+              <Text style={styles.newPixText}>Realizar novo Pix</Text>
+              <Pressable
+                onPress={() => router.replace("/")}
+                accessibilityRole="button"
+                accessibilityLabel="Realizar novo Pix"
+                style={({ pressed }) => [StyleSheet.absoluteFillObject, pressed && styles.newPixPressed]}
+              />
+            </View>
+          </View>
+        )}
       </View>
     </ScreenContainer>
   );
@@ -537,18 +543,7 @@ function InstitutionInfoRow({ value, onPress, onLongPress }: { value: string; on
       style={({ pressed }) => [styles.institutionRow, pressed && styles.rowPressed]}
     >
       <Text style={styles.infoLabel}>Instituição</Text>
-      <Text style={styles.institutionValue} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.72}>{value}</Text>
-    </Pressable>
-  );
-}
-
-function ReceiptActionRow({ label, onPress }: { label: string; onPress: () => void }) {
-  return (
-    <Pressable onPress={onPress} style={({ pressed }) => [styles.receiptActionRow, pressed && styles.rowPressed]} accessibilityRole="menuitem">
-      <Text style={styles.receiptActionText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.82}>{label}</Text>
-      <View style={styles.receiptActionChevronSlot}>
-        <MaterialCommunityIcons name="chevron-right" size={22} color={colors.orange} />
-      </View>
+      <Text style={styles.institutionValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.72}>{value}</Text>
     </Pressable>
   );
 }
@@ -558,17 +553,16 @@ const styles = StyleSheet.create({
   header: { height: 48, paddingHorizontal: 24, flexDirection: "row", alignItems: "center", justifyContent: "space-between", backgroundColor: colors.background, transform: [{ translateY: -7 }] },
   headerTitle: { color: colors.ink, fontSize: 16.5, lineHeight: 22, fontWeight: "600" },
   receiptScroll: { flex: 1 },
-  receiptBody: { paddingHorizontal: 24, paddingTop: 15, paddingBottom: 32 },
-  sentHeaderCircle: { width: 58, height: 58, borderRadius: 29, alignItems: "center", justifyContent: "center", borderWidth: StyleSheet.hairlineWidth, borderColor: "#D8D8D8" },
-  successCircle: { alignSelf: "center", width: 64, height: 64, borderRadius: 32, alignItems: "center", justifyContent: "center", backgroundColor: "#F5F6FA", marginBottom: 24 },
+  receiptBody: { paddingHorizontal: 24, paddingTop: 15, paddingBottom: 180 },
+  successCircle: { alignSelf: "center", width: 64, height: 64, borderRadius: 32, alignItems: "center", justifyContent: "center", backgroundColor: colors.success, marginBottom: 16 },
   receiptTitle: { color: colors.ink, fontSize: 25, lineHeight: 30, fontWeight: "700", textAlign: "center" },
   amount: { color: colors.ink, fontSize: 25, lineHeight: 30, fontWeight: "700", textAlign: "center", marginTop: 0 },
   section: { marginTop: 56 },
   firstSection: { marginTop: 54 },
   sectionTitle: { color: colors.ink, fontSize: 16, lineHeight: 20, fontWeight: "700", marginBottom: 14 },
-  infoRow: { minHeight: 26, flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 12, marginBottom: 30 },
-  documentRow: { minHeight: 26, position: "relative", marginBottom: 0 },
-  institutionRow: { minHeight: 46, position: "relative", marginBottom: 18 },
+  infoRow: { minHeight: 26, flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 12, marginBottom: 7 },
+  documentRow: { minHeight: 26, position: "relative", marginBottom: 7 },
+  institutionRow: { minHeight: 26, position: "relative", marginBottom: 7 },
   infoLabel: { color: colors.muted, fontSize: 14.5, lineHeight: 20, fontWeight: "400", flexShrink: 0 },
   infoValue: { color: colors.ink, fontSize: 14, lineHeight: 20, fontWeight: "700", textAlign: "right", flex: 1, minWidth: 0 },
   documentValue: { position: "absolute", left: 105, right: 0, top: 0, color: colors.ink, fontSize: 14, lineHeight: 20, fontWeight: "700", textAlign: "right" },
@@ -588,9 +582,8 @@ const styles = StyleSheet.create({
   institutionValue: { position: "absolute", left: 105, right: 0, top: 0, color: colors.ink, fontSize: 14, lineHeight: 20, fontWeight: "700", textAlign: "right" },
   longInfo: { marginBottom: 9 },
   longValue: { color: colors.ink, fontSize: 14, lineHeight: 20, fontWeight: "700", marginTop: 1 },
-  separator: { height: 8, marginTop: 31, marginHorizontal: -24, backgroundColor: "#F4F5F7" },
+  separator: { height: 1, borderBottomWidth: 1, borderColor: colors.line, borderStyle: "dashed", marginTop: 28 },
   recipientSection: { marginTop: 42 },
-  recipientCpfInstitutionGap: { height: 38 },
   payerSection: { marginTop: 39 },
   institutionOptions: { marginTop: 4, marginBottom: 8, borderRadius: 8, borderWidth: 1, borderColor: "#E0E0E0", backgroundColor: colors.menu, overflow: "hidden" },
   institutionOption: { minHeight: 40, justifyContent: "center", paddingHorizontal: 12, borderBottomWidth: 1, borderBottomColor: colors.line },
@@ -598,14 +591,16 @@ const styles = StyleSheet.create({
   institutionOptionSelected: { color: colors.orange, fontWeight: "700" },
   rowPressed: { opacity: 0.62 },
   copyInfoRow: { minHeight: 26, flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 12, marginBottom: 7 },
-  copyInfoBlock: { minHeight: 64, marginTop: 14, marginBottom: 7 },
-  copyInfoValueLine: { minHeight: 28, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 7, marginTop: 10 },
-  copyInfoValue: { color: colors.ink, fontSize: 14, lineHeight: 20, fontWeight: "700", textAlign: "left", flex: 1, minWidth: 0 },
+  copyInfoValueLine: { flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", justifyContent: "flex-end", gap: 7 },
+  copyInfoValue: { color: colors.ink, fontSize: 14, lineHeight: 20, fontWeight: "700", textAlign: "right", flex: 1, minWidth: 0 },
   copyButton: { width: 27, height: 27, alignItems: "center", justifyContent: "center" },
-  sentActions: { marginTop: 31, marginBottom: 10, borderTopWidth: 1, borderTopColor: colors.line },
-  receiptActionRow: { position: "relative", alignSelf: "stretch", width: "100%", height: 82, justifyContent: "center", paddingRight: 48, borderBottomWidth: 1, borderBottomColor: colors.line },
-  receiptActionText: { color: colors.ink, fontSize: 16, lineHeight: 22, fontWeight: "600" },
-  receiptActionChevronSlot: { position: "absolute", top: 0, right: 0, bottom: 0, width: 36, alignItems: "flex-end", justifyContent: "center" },
+  footer: { position: "absolute", left: 0, right: 0, bottom: 0, height: 120, zIndex: 20, elevation: 20, paddingHorizontal: 24, paddingTop: 8, paddingBottom: 0, backgroundColor: "#FFFFFF" },
+  shareButtonFrame: { position: "relative", alignSelf: "stretch", width: "100%", height: 48, borderRadius: 8, alignItems: "center", justifyContent: "center", backgroundColor: "#EA7100", marginBottom: 16, overflow: "hidden" },
+  shareText: { color: "#FFFFFF", fontSize: 13.75, lineHeight: 20, fontWeight: "700", textAlign: "center" },
+  sharePressed: { backgroundColor: "#D06400" },
+  newPixButtonFrame: { position: "relative", alignSelf: "stretch", width: "100%", height: 48, borderRadius: 8, alignItems: "center", justifyContent: "center", backgroundColor: "#FFFFFF", borderWidth: 1.5, borderColor: "#FAB573", overflow: "hidden" },
+  newPixText: { color: "#EA7100", fontSize: 13.75, lineHeight: 20, fontWeight: "700", textAlign: "center" },
+  newPixPressed: { backgroundColor: "rgba(234, 113, 0, 0.08)" },
   receivedBody: { paddingHorizontal: 24, paddingTop: 27, paddingBottom: 32 },
   receivedHero: { alignItems: "center" },
   receivedDirectionCircle: { width: 64, height: 64, borderRadius: 32, alignItems: "center", justifyContent: "center", backgroundColor: "#F5F6FA", marginBottom: 24 },
