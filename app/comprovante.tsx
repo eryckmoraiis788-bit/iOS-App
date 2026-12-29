@@ -373,7 +373,7 @@ export default function ReceiptDetailScreen() {
 
               <View style={[styles.section, styles.recipientSection]}>
                 <Text style={styles.sectionTitle}>Quem recebeu</Text>
-                <InfoRow label="Nome" value={recipientName} />
+                <InfoRow label="Nome" value={recipientName} style={styles.recipientInfoRow} />
                 <EditableDocumentRow
                   label={documentType}
                   value={receipt.document}
@@ -481,9 +481,9 @@ function EditableDocumentRow({ label, value, isEditing, draft, onPress, onChange
   );
 }
 
-function InfoRow({ label, value }: { label: string; value: string }) {
+function InfoRow({ label, value, style }: { label: string; value: string; style?: object }) {
   return (
-    <View style={styles.infoRow}>
+    <View style={[styles.infoRow, style]}>
       <Text style={styles.infoLabel}>{label}</Text>
       <Text style={styles.infoValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.72}>{value}</Text>
     </View>
@@ -561,8 +561,9 @@ const styles = StyleSheet.create({
   firstSection: { marginTop: 54 },
   sectionTitle: { color: colors.ink, fontSize: 16, lineHeight: 20, fontWeight: "700", marginBottom: 14 },
   infoRow: { minHeight: 26, flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 12, marginBottom: 7 },
-  documentRow: { minHeight: 26, position: "relative", marginBottom: 7 },
-  institutionRow: { minHeight: 26, position: "relative", marginBottom: 7 },
+  documentRow: { minHeight: 26, position: "relative", marginBottom: 12 },
+  institutionRow: { minHeight: 26, position: "relative", marginBottom: 12 },
+  recipientInfoRow: { marginBottom: 12 },
   infoLabel: { color: colors.muted, fontSize: 14.5, lineHeight: 20, fontWeight: "400", flexShrink: 0 },
   infoValue: { color: colors.ink, fontSize: 14, lineHeight: 20, fontWeight: "700", textAlign: "right", flex: 1, minWidth: 0 },
   documentValue: { position: "absolute", left: 105, right: 0, top: 0, color: colors.ink, fontSize: 14, lineHeight: 20, fontWeight: "700", textAlign: "right" },
@@ -590,7 +591,7 @@ const styles = StyleSheet.create({
   institutionOptionText: { color: colors.ink, fontSize: 14, lineHeight: 18 },
   institutionOptionSelected: { color: colors.orange, fontWeight: "700" },
   rowPressed: { opacity: 0.62 },
-  copyInfoRow: { minHeight: 26, flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 12, marginBottom: 7 },
+  copyInfoRow: { minHeight: 26, flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 12, marginBottom: 12 },
   copyInfoValueLine: { flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", justifyContent: "flex-end", gap: 7 },
   copyInfoValue: { color: colors.ink, fontSize: 14, lineHeight: 20, fontWeight: "700", textAlign: "right", flex: 1, minWidth: 0 },
   copyButton: { width: 27, height: 27, alignItems: "center", justifyContent: "center" },
